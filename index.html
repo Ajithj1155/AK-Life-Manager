@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17365D"><meta name="description" content="Life Manager PWA"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Life Manager"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><title>Life Manager</title></head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">LM</div>
+    <div><h1>Life Manager</h1><div id="welcomeUser" class="welcome-user"></div></div>
+    <p id="loginIntro" class="muted">Login using your registered mobile number and PIN.</p>
+
+    <form id="loginForm" class="login-form">
+      <label>Mobile number
+        <div class="mobile-input-wrap">
+          <span>+91</span>
+          <input id="loginMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required>
+        </div>
+      </label>
+
+      <label>PIN
+        <input id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="4 or 6 digit PIN" required>
+      </label>
+
+      <button type="submit">Login</button>
+      <button type="button" id="showRegistrationBtn" class="secondary-btn">First-time setup</button>
+      <button type="button" id="forgotPinBtn" class="link-btn">Forgot PIN?</button>
+    </form>
+
+    <form id="registrationForm" class="login-form hidden">
+      <h2>First-time setup</h2>
+      <label>Your name
+        <input id="registerName" required placeholder="Ajith Kumar">
+      </label>
+      <label>Mobile number
+        <div class="mobile-input-wrap">
+          <span>+91</span>
+          <input id="registerMobile" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile number">
+        </div>
+      </label>
+      <label>Email ID
+        <input id="registerEmail" type="email" placeholder="Optional">
+      </label>
+      <label>Create PIN
+        <input id="registerPin" type="password" inputmode="numeric" maxlength="6" required placeholder="4 or 6 digits">
+      </label>
+      <label>Confirm PIN
+        <input id="confirmPin" type="password" inputmode="numeric" maxlength="6" required placeholder="Re-enter PIN">
+      </label>
+      <button type="submit">Create profile</button>
+      <button type="button" id="backToLoginBtn" class="secondary-btn">Back to login</button>
+    </form>
+
+    <form id="resetPinForm" class="login-form hidden">
+      <h2>Reset PIN</h2>
+      <p class="muted">For this offline version, reset is allowed only using the registered mobile number.</p>
+      <label>Registered mobile number
+        <div class="mobile-input-wrap">
+          <span>+91</span>
+          <input id="resetMobile" inputmode="numeric" maxlength="10" required>
+        </div>
+      </label>
+      <label>New PIN
+        <input id="resetPin" type="password" inputmode="numeric" maxlength="6" required>
+      </label>
+      <label>Confirm new PIN
+        <input id="resetPinConfirm" type="password" inputmode="numeric" maxlength="6" required>
+      </label>
+      <button type="submit">Reset PIN</button>
+      <button type="button" id="cancelResetBtn" class="secondary-btn">Cancel</button>
+    </form>
+
+    <p class="login-note">Offline login. No OTP or SMS is used in this version.</p>
+  </div>
+</div>
+
+<div id="lockGate" class="gate hidden"><div class="gate-card"><h1>Life Manager</h1><p>Enter PIN</p><input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN"><button id="unlockBtn">Unlock</button><button id="changePinBtn" class="secondary">Set / change PIN</button><p id="pinMsg" class="muted"></p></div></div>
+<header class="topbar"><div><h1>Life Manager</h1><p id="todayText"></p></div><div class="top-actions"><button id="installBtn" class="ghost"><i data-lucide="download"></i><span>Install App</span></button><button id="notifyBtn" class="ghost">Enable Notifications</button><button id="profileBtn" class="ghost"><i data-lucide="user-circle-2"></i><span>Profile</span></button><button id="logoutBtn" class="ghost"><i data-lucide="log-out"></i><span>Logout</span></button><button id="lockBtn" class="ghost">Lock</button></div></header>
+<nav class="tabs"><button data-tab="dashboard" class="active"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button><button data-tab="finance"><i data-lucide="wallet-cards"></i><span>Finance</span></button><button data-tab="tally">Mini Tally</button><button data-tab="clients"><i data-lucide="users"></i><span>Clients</span></button><button data-tab="investments"><i data-lucide="trending-up"></i><span>Investments</span></button><button data-tab="reports"><i data-lucide="bar-chart-3"></i><span>Reports</span></button><button data-tab="backup"><i data-lucide="database-backup"></i><span>Backup</span></button></nav>
+
+<div id="pwaStatusBar" class="pwa-status">
+  <span id="networkStatus">Checking connection…</span>
+  <span id="installStatus">Checking installation…</span>
+  <button id="checkInstallBtn" type="button" class="mini-btn">Install help</button>
+  <button id="updateAppBtn" type="button" class="mini-btn hidden">Update available</button>
+</div>
+<div id="installHelpModal" class="modal hidden">
+  <div class="modal-card">
+    <button id="closeInstallHelp" class="modal-close" aria-label="Close">×</button>
+    <h2>Install Life Manager</h2>
+    <div id="installHelpText"></div>
+  </div>
+</div>
+<main>
+<section id="dashboard" class="panel active"><div class="cards"><article class="card metric"><span>Income</span><strong id="mIncome">₹0</strong></article><article class="card metric"><span>Expenses</span><strong id="mExpense">₹0</strong></article><article class="card metric"><span>Balance</span><strong id="mBalance">₹0</strong></article><article class="card metric"><span>Pending Fees</span><strong id="mFees">₹0</strong></article><article class="card metric"><span><i data-lucide="trending-up"></i><span>Investments</span></span><strong id="mInvestments">₹0</strong></article><article class="card metric"><span>Net Worth</span><strong id="mNetWorth">₹0</strong></article></div>
+<div class="comparison-grid">
+  <article class="card comparison-card">
+    <div class="comparison-head"><h2>Previous day comparison</h2><span id="dayCompareDate" class="badge"></span></div>
+    <div class="comparison-values">
+      <div><span>Today income</span><strong id="todayIncome">₹0</strong><small id="todayIncomeDelta"></small></div>
+      <div><span>Today expense</span><strong id="todayExpense">₹0</strong><small id="todayExpenseDelta"></small></div>
+      <div><span>Today surplus</span><strong id="todaySurplus">₹0</strong><small id="todaySurplusDelta"></small></div>
+    </div>
+    <div class="compare-note" id="dayCompareNote"></div>
+  </article>
+  <article class="card comparison-card">
+    <div class="comparison-head"><h2>Monthly comparison</h2><span id="monthCompareDate" class="badge"></span></div>
+    <div class="comparison-values">
+      <div><span>This month income</span><strong id="monthIncome">₹0</strong><small id="monthIncomeDelta"></small></div>
+      <div><span>This month expense</span><strong id="monthExpense">₹0</strong><small id="monthExpenseDelta"></small></div>
+      <div><span>This month surplus</span><strong id="monthSurplus">₹0</strong><small id="monthSurplusDelta"></small></div>
+    </div>
+    <div class="compare-note" id="monthCompareNote"></div>
+  </article>
+</div>
+<div class="grid-2"><article class="card"><h2>Today & overdue</h2><div id="todayList" class="list"></div></article><article class="card"><h2>Upcoming 7 days</h2><div id="weekList" class="list"></div></article></div></section>
+<section id="finance" class="panel">
+<div class="grid-2">
+<form id="transactionForm" class="card form">
+<h2>Add income / expense</h2>
+
+<label>Transaction type
+<select name="type" id="transactionType" required>
+<option value="Income">Income received</option>
+<option value="Expense">Expense made</option>
+</select>
+</label>
+
+<label id="accountLabel">Received in
+<select name="account" id="transactionAccount" required>
+<option value="Cash">Cash</option>
+<option value="Bank">Bank</option>
+</select>
+</label>
+
+<label>Bank / account details
+<input name="accountDetails" id="accountDetails" placeholder="Bank name / account / wallet details">
+</label>
+
+<label>Category
+<select name="category" id="transactionCategory" required></select>
+</label>
+
+<label>Sub-category / details
+<input name="categoryDetails" id="categoryDetails" required placeholder="Enter detailed category">
+</label>
+
+<label>Amount
+<input name="amount" type="number" min="0" step="0.01" required>
+</label>
+
+<label>Date
+<input name="date" type="date" required>
+</label>
+
+<label>Reference / payment mode
+<input name="reference" placeholder="UTR, cheque no., cash voucher, UPI reference...">
+</label>
+
+<label>Notes
+<textarea name="notes" placeholder="Additional transaction details"></textarea>
+</label>
+
+<button type="submit">Save transaction</button>
+</form>
+
+<article class="card">
+<div class="section-heading">
+<div>
+<h2>Transaction list</h2>
+<p class="muted">Income received into Cash/Bank and expenses paid from Cash/Bank.</p>
+</div>
+<input id="financeSearch" placeholder="Search account, category or details">
+</div>
+
+<div class="client-table-wrap">
+<table class="client-table finance-table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Type</th>
+<th>Category</th>
+<th>Details</th>
+<th>Account</th>
+<th>Account details</th>
+<th>Reference</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="transactionList"></tbody>
+</table>
+</div>
+</article>
+</div>
+</section>
+<section id="tally" class="panel">
+  <div class="cards tally-metrics">
+    <article class="card metric"><span>Cash balance</span><strong id="tallyCash">₹0</strong></article>
+    <article class="card metric"><span>Bank balance</span><strong id="tallyBank">₹0</strong></article>
+    <article class="card metric"><span>UPI balance</span><strong id="tallyUPI">₹0</strong></article>
+    <article class="card metric"><span>Credit card outstanding</span><strong id="tallyCreditCard">₹0</strong></article>
+    <article class="card metric"><span>Receivables</span><strong id="tallyReceivables">₹0</strong></article>
+    <article class="card metric"><span>Current month profit</span><strong id="tallyProfit">₹0</strong></article>
+  </div>
+
+  <div class="grid-2">
+    <form id="openingBalanceForm" class="card form">
+      <h2>Opening balances</h2>
+      <p class="muted">Set the starting balance for each account. These values are included in the live balances.</p>
+      <label>Cash opening balance<input name="Cash" type="number" step="0.01"></label>
+      <label>Bank opening balance<input name="Bank" type="number" step="0.01"></label>
+      <label>UPI opening balance<input name="UPI" type="number" step="0.01"></label>
+      <label>Credit Card opening outstanding<input name="Credit Card" type="number" step="0.01"></label>
+      <button type="submit">Save opening balances</button>
+    </form>
+    <article class="card">
+      <div class="section-heading">
+        <div><h2>Day book</h2><p class="muted">Income and expense entries for the selected date.</p></div>
+        <input id="dayBookDate" type="date">
+      </div>
+      <div class="client-table-wrap">
+        <table class="client-table compact-table">
+          <thead><tr><th>Date</th><th>Particulars</th><th>Account</th><th>Receipt</th><th>Payment</th></tr></thead>
+          <tbody id="dayBookList"></tbody>
+        </table>
+      </div>
+      <div class="daybook-total" id="dayBookTotal"></div>
+    </article>
+  </div>
+
+  <div class="grid-2">
+    <article class="card">
+      <h2>Account ledger</h2>
+      <div id="accountLedger" class="ledger-list"></div>
+    </article>
+    <article class="card">
+      <h2>Category summary</h2>
+      <div class="client-table-wrap">
+        <table class="client-table compact-table">
+          <thead><tr><th>Category</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead>
+          <tbody id="categoryLedger"></tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+
+  <div class="grid-2">
+    <article class="card">
+      <h2>Profit & loss — current month</h2>
+      <div id="profitLossStatement"></div>
+    </article>
+    <article class="card">
+      <h2>Receivables — client fees</h2>
+      <div id="receivablesList" class="list"></div>
+    </article>
+  </div>
+</section>
+
+<section id="clients" class="panel">
+<div class="grid-2">
+<form id="clientForm" class="card form">
+<h2 id="clientFormTitle">Add client work</h2>
+<input name="editId" type="hidden">
+<label>Client name<input name="name" required></label>
+<label>Work / service<input name="work" required placeholder="GST, ROC, ITR, Audit..."></label>
+<label>Client email<input name="email" type="email" placeholder="client@example.com"></label>
+<label>Fee<input name="fee" type="number" min="0" step="0.01"></label>
+<label>Paid<input name="paid" type="number" min="0" step="0.01"></label>
+<label>Due date<input name="dueDate" type="datetime-local"></label>
+<label>Status<select name="status"><option>Pending</option><option>In Progress</option><option>Completed</option></select></label>
+<label class="check-row"><input name="reminderEnabled" type="checkbox" checked> Enable phone notification reminder</label>
+<label class="check-row"><input name="completionEmailEnabled" type="checkbox" checked> Open completion email draft when work is completed</label>
+<label>Reminder repeat<select name="reminderRepeat"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option></select></label>
+<label>Notes<textarea name="notes"></textarea></label>
+<div class="form-actions">
+<button id="saveClientBtn">Save client work</button>
+<button type="button" id="cancelClientEditBtn" class="secondary hidden">Cancel edit</button>
+<button type="button" id="testNotifyBtn" class="secondary">Test notification</button>
+</div>
+</form>
+<article class="card client-card">
+<div class="section-heading">
+<div><h2>Client list</h2><p class="muted">Fees, reminder, edit and delete options are available here.</p></div>
+<input id="clientSearch" placeholder="Search client / work">
+</div>
+<div class="client-table-wrap">
+<table class="client-table">
+<thead><tr><th>Client</th><th>Email</th><th>Work</th><th>Fee</th><th>Paid</th><th>Pending</th><th>Due date</th><th>Reminder</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="clientList"></tbody>
+</table>
+</div>
+</article>
+</div>
+</section>
+<section id="investments" class="panel"><div class="grid-2"><form id="investmentForm" class="card form"><h2>Add investment goal</h2><label>Name<input name="name" required></label><label>Target amount<input name="target" type="number" min="0" step="0.01"></label><label>Current amount<input name="current" type="number" min="0" step="0.01"></label><label>Monthly contribution<input name="monthly" type="number" min="0" step="0.01"></label><label>Reminder date<input name="reminderDate" type="datetime-local"></label><button>Save investment</button></form><article class="card"><h2>Investment goals</h2><div id="investmentList" class="list"></div></article></div></section>
+<section id="reports" class="panel"><div class="cards"><article class="card"><h2>Finance summary</h2><div id="financeReport"></div></article><article class="card"><h2>Client summary</h2><div id="clientReport"></div></article><article class="card"><h2>Investment summary</h2><div id="investmentReport"></div></article></div></section>
+<section id="backup" class="panel"><div class="grid-2"><article class="card"><h2><i data-lucide="database-backup"></i><span>Backup</span></h2><p>Download all app data as JSON.</p><button id="exportBtn">Download backup</button></article><article class="card"><h2>Restore</h2><input id="restoreFile" type="file" accept="application/json"><button id="restoreBtn">Restore backup</button></article></div><article class="card warning"><h2>Closed-app mobile notifications</h2><p>Test and due notifications work while the installed app is open. Notifications when the app is completely closed require the optional Web Push server included in the <code>server</code> folder and HTTPS hosting.</p></article></section>
+</main><footer><span>Offline-first Chrome PWA</span><span id="storageText"></span></footer><script src="auth-standalone.js"></script><script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="app.js"></script>
+<script>window.addEventListener("DOMContentLoaded",()=>{if(window.lucide) lucide.createIcons();});</script>
+<script>
+(function(){
+  "use strict";
+  var installPrompt = null;
+  var installButton = document.getElementById("installBtn");
+  var helpButton = document.getElementById("checkInstallBtn");
+  var networkText = document.getElementById("networkStatus");
+  var installText = document.getElementById("installStatus");
+  var modal = document.getElementById("installHelpModal");
+  var modalText = document.getElementById("installHelpText");
+  var closeButton = document.getElementById("closeInstallHelp");
+
+  function installed(){
+    return window.matchMedia("(display-mode: standalone)").matches ||
+           window.navigator.standalone === true;
+  }
+
+  function refreshStatus(){
+    if(networkText){
+      networkText.textContent = navigator.onLine ? "Online" : "Offline — saved data is available";
+      networkText.classList.toggle("offline", !navigator.onLine);
+    }
+
+    if(installText){
+      if(installed()) installText.textContent = "App already installed";
+      else if(installPrompt) installText.textContent = "Ready to install";
+      else installText.textContent = "Chrome install eligibility pending";
+    }
+
+    if(installButton){
+      installButton.disabled = installed();
+      installButton.textContent = installed()
+        ? "Installed"
+        : (installPrompt ? "Install App" : "Install Help");
+    }
+  }
+
+  function helpMessage(){
+    var ua = navigator.userAgent.toLowerCase();
+
+    if(location.protocol === "file:"){
+      return "This page is opened as a local file. Upload all extracted files to Netlify and open the HTTPS Netlify URL.";
+    }
+    if(!window.isSecureContext){
+      return "Installation requires HTTPS. Open the secure Netlify URL beginning with https://.";
+    }
+    if(installed()){
+      return "Life Manager is already installed on this device.";
+    }
+    if(/iphone|ipad|ipod/.test(ua)){
+      return "Open the site in Safari, tap Share, and select Add to Home Screen.";
+    }
+    if(/android/.test(ua)){
+      return "In Chrome, tap the three-dot menu and select Install app or Add to Home screen. Chrome may not provide an automatic popup on every device.";
+    }
+    return "In desktop Chrome, select the install icon in the address bar. You can also use three dots → Cast, save and share → Install Life Manager.";
+  }
+
+  function showHelp(){
+    if(modalText) modalText.textContent = helpMessage();
+    if(modal) modal.classList.remove("hidden");
+    else alert(helpMessage());
+  }
+
+  window.addEventListener("beforeinstallprompt", function(event){
+    event.preventDefault();
+    installPrompt = event;
+    refreshStatus();
+  });
+
+  window.addEventListener("appinstalled", function(){
+    installPrompt = null;
+    refreshStatus();
+    alert("Life Manager installed successfully.");
+  });
+
+  if(installButton){
+    installButton.addEventListener("click", async function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if(installed()){
+        alert("Life Manager is already installed.");
+        return;
+      }
+
+      if(!installPrompt){
+        showHelp();
+        return;
+      }
+
+      try{
+        await installPrompt.prompt();
+        await installPrompt.userChoice;
+      }catch(error){
+        console.error("Install prompt error:", error);
+        showHelp();
+      }finally{
+        installPrompt = null;
+        refreshStatus();
+      }
+    }, true);
+  }
+
+  if(helpButton) helpButton.addEventListener("click", showHelp, true);
+  if(closeButton) closeButton.addEventListener("click", function(){ modal.classList.add("hidden"); }, true);
+  if(modal) modal.addEventListener("click", function(e){ if(e.target === modal) modal.classList.add("hidden"); });
+
+  window.addEventListener("online", refreshStatus);
+  window.addEventListener("offline", refreshStatus);
+
+  refreshStatus();
+  setTimeout(refreshStatus, 500);
+  setTimeout(refreshStatus, 2000);
+
+  if("serviceWorker" in navigator && window.isSecureContext){
+    navigator.serviceWorker.register("/service-worker.js", {scope:"/"})
+      .then(function(){ refreshStatus(); })
+      .catch(function(error){
+        console.error("Service worker error:", error);
+        if(installText) installText.textContent = "Service worker registration failed";
+      });
+  }
+})();
+</script>
+
+<div id="profileModal" class="modal hidden">
+  <div class="modal-card">
+    <button id="closeProfileModal" class="modal-close" aria-label="Close">×</button>
+    <h2>My Profile</h2>
+    <form id="profileForm" class="form">
+      <label>Name<input id="profileName" required></label>
+      <label>Mobile number<input id="profileMobile" inputmode="numeric" maxlength="10" required></label>
+      <label>Email ID<input id="profileEmail" type="email"></label>
+      <button type="submit">Save profile</button>
+    </form>
+  </div>
+</div>
+</body></html>
